@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Таблица лидеров{% endblock %}
+
+{% block content %}
+<div class="leaderboard-container">
+    <div class="leaderboard-header">
+        <h1>Таблица лидеров</h1>
+        <p>Рейтинг сотрудников по количеству накопленных веткоинов</p>
+    </div>
+    
+    <div class="leaderboard-content">
+        {% if users %}
+        <div class="leaderboard-table">
+            <div class="table-header">
+                <div class="rank-column">Место</div>
+                <div class="user-column">Сотрудник</div>
+                <div class="vetcoins-column">Веткоины</div>
+                <div class="tasks-column">Выполнено заданий</div>
+                <div class="status-column">Статус</div>
+            </div>
+            
+            {% for user in users %}
+            <div class="leaderboard-row {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% endif %}">
+                <div class="rank-column">
+                    {% if loop.index == 1 %}
+                        <i class="fas fa-trophy gold"></i>
+                    {% elif loop.index == 2 %}
+                        <i class="fas fa-medal silver"></i>
+                    {% elif loop.index == 3 %}
+                        <i class="fas fa-medal bronze"></i>
+                    {% endif %}
+                    <span class="rank-number">{{ loop.index }}</span>
+                </div>
+                
+                <div class="user-column">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-details">
+                            <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+                            <span class="username">@{{ user.username }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="vetcoins-column">
+                    <div class="vetcoins-display">
+                        <i class="fas fa-coins"></i>
+                        <span class="vetcoins-amount">{{ user.vetcoins }}</span>
+                    </div>
+                </div>
+                
+                <div class="tasks-column">
+                    <span class="tasks-count">{{ user.completed_tasks_count if user.completed_tasks_count else 0 }}</span>
+                </div>
+                
+                <div class="status-column">
+                    {% if user.is_admin %}
+                        <span class="status-badge admin">
+                            <i class="fas fa-shield-alt"></i>
+                            Админ
+                        </span>
+                    {% else %}
+                        <span class="status-badge employee">
+                            <i class="fas fa-user-md"></i>
+                            Сотрудник
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="leaderboard-stats">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ users|length }}</h3>
+                        <p>Всего сотрудников</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ users|sum(attribute='vetcoins') }}</h3>
+                        <p>Всего веткоинов в системе</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ users[0].first_name if users else 'Нет' }}</h3>
+                        <p>Лидер рейтинга</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ "%.1f"|format(users|sum(attribute='vetcoins') / users|length if users else 0) }}</h3>
+                        <p>Среднее количество веткоинов</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-trophy"></i>
+            <p>Пока нет сотрудников в системе</p>
+            <p>Рейтинг появится после регистрации первых пользователей</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="leaderboard-info">
+        <div class="info-card">
+            <h3>Как попасть в топ?</h3>
+            <ul>
+                <li>Регулярно выполняйте задания</li>
+                <li>Участвуйте в обучающих мероприятиях</li>
+                <li>Предлагайте идеи по улучшению работы</li>
+                <li>Помогайте коллегам и новым сотрудникам</li>
+                <li>Получайте положительные отзывы от клиентов</li>
+            </ul>
+        </div>
+        
+        <div class="info-card">
+            <h3>Призы для лидеров</h3>
+            <div class="prizes-info">
+                <div class="prize-item">
+                    <i class="fas fa-trophy gold"></i>
+                    <span>1 место - Специальная премия</span>
+                </div>
+                <div class="prize-item">
+                    <i class="fas fa-medal silver"></i>
+                    <span>2 место - Дополнительный выходной</span>
+                </div>
+                <div class="prize-item">
+                    <i class="fas fa-medal bronze"></i>
+                    <span>3 место - Сертификат на спа</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

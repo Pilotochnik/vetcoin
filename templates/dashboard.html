@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Личный кабинет{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="user-details">
+                <h1>Добро пожаловать, {{ current_user.first_name }}!</h1>
+                <p class="user-role">
+                    {% if current_user.is_admin %}
+                        <i class="fas fa-shield-alt"></i> Администратор
+                    {% else %}
+                        <i class="fas fa-user-md"></i> Сотрудник
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="vetcoin-balance">
+            <div class="balance-card">
+                <div class="balance-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="balance-info">
+                    <span class="balance-label">Ваш баланс</span>
+                    <span class="balance-amount">{{ current_user.vetcoins }}</span>
+                    <span class="balance-currency">веткоинов</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-actions">
+        <a href="{{ url_for('tasks') }}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="action-content">
+                <h3>Задания</h3>
+                <p>Просмотр и выполнение заданий</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('exchange') }}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-gift"></i>
+            </div>
+            <div class="action-content">
+                <h3>Обмен наград</h3>
+                <p>Обмен веткоинов на призы</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('leaderboard') }}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="action-content">
+                <h3>Рейтинг</h3>
+                <p>Таблица лидеров сотрудников</p>
+            </div>
+        </a>
+        
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('admin') }}" class="action-card admin-action">
+            <div class="action-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="action-content">
+                <h3>Админ панель</h3>
+                <p>Управление системой</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('download_report') }}" class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="action-content">
+                <h3>Скачать отчёт</h3>
+                <p>PDF отчёт по сотрудникам</p>
+            </div>
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-content">
+        <div class="history-section">
+            <h2>История действий</h2>
+            
+            <div class="history-tabs">
+                <button class="tab-button active" data-tab="tasks">Задания</button>
+                <button class="tab-button" data-tab="rewards">Награды</button>
+            </div>
+            
+            <div class="tab-content active" id="tasks-tab">
+                {% if user_tasks %}
+                    <div class="history-list">
+                        {% for user_task in user_tasks %}
+                        <div class="history-item task-item status-{{ user_task.status }}">
+                            <div class="item-header">
+                                <h4>{{ user_task.task_id }}</h4>
+                                <span class="item-date">{{ user_task.submitted_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                            </div>
+                            <div class="item-details">
+                                <span class="vetcoins-earned">
+                                    <i class="fas fa-coins"></i>
+                                    {{ user_task.task_id }} веткоинов
+                                </span>
+                                <span class="status-badge status-{{ user_task.status }}">
+                                    {% if user_task.status == 'pending' %}
+                                        <i class="fas fa-clock"></i> Ожидает подтверждения
+                                    {% elif user_task.status == 'approved' %}
+                                        <i class="fas fa-check"></i> Подтверждено
+                                    {% elif user_task.status == 'rejected' %}
+                                        <i class="fas fa-times"></i> Отклонено
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if user_task.admin_comment %}
+                            <div class="admin-comment">
+                                <strong>Комментарий администратора:</strong>
+                                <p>{{ user_task.admin_comment }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <p>У вас пока нет выполненных заданий</p>
+                        <a href="{{ url_for('tasks') }}" class="btn btn-primary">Выполнить задание</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="tab-content" id="rewards-tab">
+                {% if user_rewards %}
+                    <div class="history-list">
+                        {% for user_reward in user_rewards %}
+                        <div class="history-item reward-item">
+                            <div class="item-header">
+                                <h4>{{ user_reward.reward_id }}</h4>
+                                <span class="item-date">{{ user_reward.exchanged_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                            </div>
+                            <div class="item-details">
+                                <span class="vetcoins-spent">
+                                    <i class="fas fa-coins"></i>
+                                    {{ user_reward.reward_id }} веткоинов
+                                </span>
+                                <span class="exchange-type">
+                                    <i class="fas fa-exchange-alt"></i> Обмен
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-gift"></i>
+                        <p>У вас пока нет обменов наград</p>
+                        <a href="{{ url_for('exchange') }}" class="btn btn-primary">Посмотреть награды</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            
+            // Убираем активный класс у всех кнопок и контента
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Добавляем активный класс к выбранной кнопке и контенту
+            this.classList.add('active');
+            document.getElementById(targetTab + '-tab').classList.add('active');
+        });
+    });
+});
+</script>
+{% endblock %}

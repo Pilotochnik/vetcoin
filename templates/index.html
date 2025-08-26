@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Главная{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title">
+                <i class="fas fa-paw"></i>
+                Добро пожаловать в Веткоин!
+            </h1>
+            <p class="hero-subtitle">
+                Система мотивации сотрудников ветеринарной клиники
+            </p>
+            <p class="hero-description">
+                Выполняйте задания, зарабатывайте веткоины и обменивайте их на замечательные награды!
+            </p>
+            
+            <div class="hero-features">
+                <div class="feature">
+                    <i class="fas fa-tasks"></i>
+                    <span>Выполняйте задания</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-coins"></i>
+                    <span>Зарабатывайте веткоины</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-gift"></i>
+                    <span>Получайте награды</span>
+                </div>
+            </div>
+            
+            <div class="hero-actions">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-large">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Войти
+                </a>
+            </div>
+        </div>
+        
+        <div class="hero-image">
+            <div class="vet-illustration">
+                <i class="fas fa-heartbeat"></i>
+                <div class="pulse-effect"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="info-section">
+    <div class="container">
+        <h2 class="section-title">Как это работает?</h2>
+        
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>Авторизация</h3>
+                    <p>Войдите в систему через Telegram одним кликом</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>Выполнение заданий</h3>
+                    <p>Выбирайте и выполняйте различные задания для получения веткоинов</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>Подтверждение</h3>
+                    <p>Администратор проверяет и подтверждает выполнение заданий</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>Обмен наград</h3>
+                    <p>Обменивайте накопленные веткоины на ценные призы и бонусы</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-section">
+    <div class="container">
+        <h2 class="section-title">Примеры заданий</h2>
+        
+        <div class="tasks-preview">
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>Уборка общих зон</h3>
+                    <span class="vetcoins">50 <i class="fas fa-coins"></i></span>
+                </div>
+                <p>Поддержание чистоты в общих зонах клиники</p>
+            </div>
+            
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>Решение сложного случая</h3>
+                    <span class="vetcoins">200 <i class="fas fa-coins"></i></span>
+                </div>
+                <p>Успешное решение сложного ветеринарного случая</p>
+            </div>
+            
+            <div class="task-card">
+                <div class="task-header">
+                    <h3>Обучение новых сотрудников</h3>
+                    <span class="vetcoins">1000 <i class="fas fa-coins"></i></span>
+                </div>
+                <p>Помощь в обучении новых сотрудников</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Админ панель{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Административная панель</h1>
+        <p>Управление системой мотивации сотрудников</p>
+    </div>
+    
+    <div class="admin-tabs">
+        <button class="tab-button active" data-tab="pending-tasks">Ожидающие задания</button>
+        <button class="tab-button" data-tab="manage-tasks">Управление заданиями</button>
+        <button class="tab-button" data-tab="manage-rewards">Управление наградами</button>
+    </div>
+    
+    <!-- Ожидающие задания -->
+    <div class="tab-content active" id="pending-tasks-tab">
+        <div class="section-header">
+            <h2>Задания, ожидающие подтверждения</h2>
+            <p>Проверьте и подтвердите выполненные задания</p>
+        </div>
+        
+        {% if pending_tasks %}
+        <div class="pending-tasks-list">
+            {% for user_task in pending_tasks %}
+            <div class="pending-task-card" data-task-id="{{ user_task.id }}">
+                <div class="task-info">
+                    <div class="employee-info">
+                        <h4>{{ user_task.user.first_name }} {{ user_task.user.last_name }}</h4>
+                        <span class="username">@{{ user_task.user.username }}</span>
+                    </div>
+                    <div class="task-details">
+                        <h5>{{ user_task.task.title }}</h5>
+                        <p>{{ user_task.task.description }}</p>
+                        <span class="vetcoins-reward">
+                            <i class="fas fa-coins"></i>
+                            {{ user_task.task.vetcoins }} веткоинов
+                        </span>
+                    </div>
+                    <div class="submission-time">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ user_task.submitted_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                    </div>
+                </div>
+                
+                <div class="task-actions">
+                    <div class="action-buttons">
+                        <button class="btn btn-success approve-btn" onclick="approveTask({{ user_task.id }}, 'approve')">
+                            <i class="fas fa-check"></i>
+                            Подтвердить
+                        </button>
+                        <button class="btn btn-danger reject-btn" onclick="approveTask({{ user_task.id }}, 'reject')">
+                            <i class="fas fa-times"></i>
+                            Отклонить
+                        </button>
+                    </div>
+                    <div class="comment-section">
+                        <textarea class="comment-input" placeholder="Добавить комментарий (необязательно)"></textarea>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <p>Нет заданий, ожидающих подтверждения</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Управление заданиями -->
+    <div class="tab-content" id="manage-tasks-tab">
+        <div class="section-header">
+            <h2>Управление заданиями</h2>
+            <button class="btn btn-primary" onclick="showAddTaskModal()">
+                <i class="fas fa-plus"></i>
+                Добавить задание
+            </button>
+        </div>
+        
+        <div class="tasks-management">
+            {% if tasks %}
+            <div class="tasks-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Веткоины</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                        <tr>
+                            <td>{{ task.title }}</td>
+                            <td>{{ task.description }}</td>
+                            <td>{{ task.vetcoins }}</td>
+                            <td>
+                                <span class="status-badge {% if task.is_active %}active{% else %}inactive{% endif %}">
+                                    {% if task.is_active %}Активно{% else %}Неактивно{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-secondary" onclick="editTask({{ task.id }})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTask({{ task.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-tasks"></i>
+                <p>Нет созданных заданий</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Управление наградами -->
+    <div class="tab-content" id="manage-rewards-tab">
+        <div class="section-header">
+            <h2>Управление наградами</h2>
+            <button class="btn btn-primary" onclick="showAddRewardModal()">
+                <i class="fas fa-plus"></i>
+                Добавить награду
+            </button>
+        </div>
+        
+        <div class="rewards-management">
+            {% if rewards %}
+            <div class="rewards-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Описание</th>
+                            <th>Стоимость</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reward in rewards %}
+                        <tr>
+                            <td>{{ reward.title }}</td>
+                            <td>{{ reward.description }}</td>
+                            <td>{{ reward.vetcoins }}</td>
+                            <td>
+                                <span class="status-badge {% if reward.is_active %}active{% else %}inactive{% endif %}">
+                                    {% if reward.is_active %}Активно{% else %}Неактивно{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-secondary" onclick="editReward({{ reward.id }})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteReward({{ reward.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-gift"></i>
+                <p>Нет созданных наград</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно добавления задания -->
+<div id="addTaskModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Добавить новое задание</h3>
+            <span class="close" onclick="closeModal('addTaskModal')">&times;</span>
+        </div>
+        <form id="addTaskForm" class="modal-form">
+            <div class="form-group">
+                <label for="taskTitle">Название задания</label>
+                <input type="text" id="taskTitle" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="taskDescription">Описание</label>
+                <textarea id="taskDescription" name="description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="taskVetcoins">Количество веткоинов</label>
+                <input type="number" id="taskVetcoins" name="vetcoins" min="1" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addTaskModal')">Отмена</button>
+                <button type="submit" class="btn btn-primary">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модальное окно добавления награды -->
+<div id="addRewardModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Добавить новую награду</h3>
+            <span class="close" onclick="closeModal('addRewardModal')">&times;</span>
+        </div>
+        <form id="addRewardForm" class="modal-form">
+            <div class="form-group">
+                <label for="rewardTitle">Название награды</label>
+                <input type="text" id="rewardTitle" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="rewardDescription">Описание</label>
+                <textarea id="rewardDescription" name="description" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="rewardVetcoins">Стоимость в веткоинах</label>
+                <input type="number" id="rewardVetcoins" name="vetcoins" min="1" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addRewardModal')">Отмена</button>
+                <button type="submit" class="btn btn-primary">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetTab = this.dataset.tab;
+            
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            this.classList.add('active');
+            document.getElementById(targetTab + '-tab').classList.add('active');
+        });
+    });
+});
+
+function approveTask(userTaskId, action) {
+    const taskCard = document.querySelector(`[data-task-id="${userTaskId}"]`);
+    const commentInput = taskCard.querySelector('.comment-input');
+    const comment = commentInput.value;
+    
+    fetch('{{ url_for("approve_task") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `user_task_id=${userTaskId}&action=${action}&comment=${encodeURIComponent(comment)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            taskCard.remove();
+            showNotification(data.message, 'success');
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showNotification('Ошибка при обработке задания', 'error');
+    });
+}
+
+function showAddTaskModal() {
+    document.getElementById('addTaskModal').style.display = 'block';
+}
+
+function showAddRewardModal() {
+    document.getElementById('addRewardModal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+document.getElementById('addTaskForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('{{ url_for("add_task") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification(data.message, 'success');
+            closeModal('addTaskModal');
+            location.reload();
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showNotification('Ошибка при добавлении задания', 'error');
+    });
+});
+
+document.getElementById('addRewardForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('{{ url_for("add_reward") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification(data.message, 'success');
+            closeModal('addRewardModal');
+            location.reload();
+        } else {
+            showNotification(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showNotification('Ошибка при добавлении награды', 'error');
+    });
+});
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Закрытие модальных окон при клике вне их
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

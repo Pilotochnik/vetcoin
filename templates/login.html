@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Вход{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h1>Вход в систему</h1>
+            <p>Выберите способ входа в систему Веткоин</p>
+        </div>
+        
+        <!-- Демовход -->
+        <div class="demo-login-section">
+            <h3>🧪 Демо-режим</h3>
+            <p>Попробуйте систему без регистрации в Telegram</p>
+            <a href="{{ url_for('demo_login') }}" class="btn btn-secondary btn-large">
+                <i class="fas fa-play"></i>
+                Войти в демо-режим
+            </a>
+            <div class="demo-info">
+                <p><i class="fas fa-info-circle"></i> В демо-режиме у вас будет 1000 веткоинов для тестирования</p>
+            </div>
+        </div>
+        
+        <div class="login-footer">
+            <p class="support-note">
+                <i class="fas fa-question-circle"></i>
+                Нужна помощь? Обратитесь к администратору системы
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}{% endblock %}

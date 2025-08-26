@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Веткоин - Задания{% endblock %}
+
+{% block content %}
+<div class="tasks-container">
+    <div class="tasks-header">
+        <h1>Доступные задания</h1>
+        <p>Выполняйте задания и зарабатывайте веткоины!</p>
+    </div>
+    
+    <div class="tasks-grid">
+        {% for task in tasks %}
+        <div class="task-card {% if task.id in completed_task_ids %}completed{% endif %}">
+            <div class="task-header">
+                <h3>{{ task.title }}</h3>
+                <div class="task-vetcoins">
+                    <i class="fas fa-coins"></i>
+                    <span>{{ task.vetcoins }}</span>
+                </div>
+            </div>
+            
+            <div class="task-description">
+                <p>{{ task.description }}</p>
+            </div>
+            
+            <div class="task-actions">
+                {% if task.id in completed_task_ids %}
+                    <div class="task-status completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Задание выполнено</span>
+                    </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('submit_task') }}" class="submit-task-form">
+                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i>
+                            Отметить как выполненное
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not tasks %}
+    <div class="empty-state">
+        <i class="fas fa-tasks"></i>
+        <p>В данный момент нет доступных заданий</p>
+        <p>Обратитесь к администратору для добавления новых заданий</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="tasks-info">
+    <div class="info-card">
+        <h3>Как это работает?</h3>
+        <ol>
+            <li>Выберите задание, которое вы выполнили</li>
+            <li>Нажмите "Отметить как выполненное"</li>
+            <li>Администратор проверит и подтвердит выполнение</li>
+            <li>После подтверждения вы получите веткоины</li>
+        </ol>
+    </div>
+    
+    <div class="info-card">
+        <h3>Важные моменты</h3>
+        <ul>
+            <li>Каждое задание можно выполнить только один раз</li>
+            <li>Веткоины начисляются только после подтверждения администратором</li>
+            <li>Статус задания можно отслеживать в личном кабинете</li>
+            <li>При отклонении задания вы можете получить комментарий с объяснением</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
